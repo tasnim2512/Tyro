@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tyro iClient Next.js Sandbox
 
-## Getting Started
+This project is a fresh Next.js app with Tyro iClient integration for:
 
-First, run the development server:
+- Pairing (embedded iFrame + headless `pairTerminal`)
+- Purchase (`initiatePurchase`)
+- Refund (`initiateRefund`)
+- Live callback/event logging in the browser
+
+The app uses Tyro simulator endpoints:
+
+- Library: `https://iclientsimulator.test.tyro.com/iclient-with-ui-v1.js`
+- Pairing iFrame: `https://iclientsimulator.test.tyro.com/configuration.html`
+- Logs iFrame: `https://iclientsimulator.test.tyro.com/logs.html`
+
+## Run Locally
+
+1. Install dependencies (already done if scaffolded with `create-next-app`):
+
+```bash
+npm install
+```
+
+2. Create env file:
+
+```bash
+cp .env.example .env.local
+```
+
+3. Add your Tyro API key to `.env.local` (optional but recommended):
+
+```bash
+NEXT_PUBLIC_TYRO_API_KEY=your_key_here
+```
+
+4. Start dev server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+5. Open `http://localhost:3000`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## How To Test
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. In **iClient Setup**, set API key and click **Initialize iClient**.
+2. In **Pairing**:
+   - Preferred: open the embedded pairing iFrame and complete pairing in the same tab.
+   - Headless: provide MID/TID and run `pairTerminal`; copy/store returned `integrationKey`.
+3. In **Purchase**, submit an amount in cents (`1000` = $10.00). Optionally add cashout.
+4. In **Refund**, submit refund amount in cents.
+5. Observe callback payloads in **Integration Log**.
 
-## Learn More
+## Important Tyro Rules Implemented
 
-To learn more about Next.js, take a look at the following resources:
+- Purchase sends `enableSurcharge` and defaults it to `true`.
+- Refund does not send `enableSurcharge`.
+- Refund does not send cashout.
+- Optional explicit `mid`, `tid`, `integrationKey` are supported for headless pairing/multi-merchant flows.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Keep the pairing/config flow in one browser tab.
+- This project is for integration testing with Tyro simulator endpoints, not production endpoints.
